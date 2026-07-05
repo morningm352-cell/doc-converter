@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول المستندات - أحمد</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: white; border-radius: 30px; padding: 40px; max-width: 450px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center; }
+        .logo { font-size: 70px; margin-bottom: 10px; }
+        h1 { color: #1a1a2e; font-size: 26px; margin-bottom: 5px; }
+        .subtitle { color: #666; font-size: 14px; margin-bottom: 25px; }
+        .developer { color: #764ba2; font-weight: bold; font-size: 16px; margin-bottom: 25px; padding: 10px; background: #f0e6ff; border-radius: 10px; }
+        .btn-group { display: flex; flex-direction: column; gap: 12px; }
+        .btn { padding: 16px; border: none; border-radius: 15px; font-size: 18px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a67d8; transform: scale(1.02); }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-success:hover { background: #38a169; transform: scale(1.02); }
+        #fileInput { display: none; }
+        #status { margin-top: 20px; padding: 15px; border-radius: 12px; background: #f7fafc; color: #2d3748; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+        .footer { margin-top: 20px; font-size: 12px; color: #a0aec0; }
+        .footer a { color: #667eea; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">📄</div>
+        <h1>محول المستندات</h1>
+        <p class="subtitle">تحويل Word ↔ PDF بسهولة</p>
+        <div class="developer">👨‍💻 تم التطوير بواسطة <strong>أحمد</strong> © 2026</div>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="convert('word_to_pdf')">📝 Word → PDF</button>
+            <button class="btn btn-success" onclick="convert('pdf_to_word')">📄 PDF → Word</button>
+        </div>
+        <input type="file" id="fileInput">
+        <div id="status">💡 اختر نوع التحويل أعلاه</div>
+        <div class="footer">
+            <a href="https://github.com/morning352-cell/doc-converter" target="_blank">⭐ تابعني على GitHub</a>
+        </div>
+    </div>
+    <script>
+        function convert(type) {
+            const input = document.getElementById('fileInput');
+            const status = document.getElementById('status');
+            input.click();
+            input.onchange = function() {
+                const file = input.files[0];
+                if (!file) return;
+                status.innerHTML = '🔄 جاري التحويل... يرجى الانتظار';
+                status.style.background = '#fefcbf';
+                const formData = new FormData();
+                formData.append('file', file);
+                const fromExt = type === 'word_to_pdf' ? 'docx' : 'pdf';
+                const toExt = type === 'word_to_pdf' ? 'pdf' : 'docx';
+                const apiKey = 'free';
+                fetch(`https://v2.convertapi.com/convert/${fromExt}/to/${toExt}?Secret=${apiKey}`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('فشل التحويل');
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `converted.${toExt}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    status.innerHTML = '✅ تم التحويل بنجاح!';
+                    status.style.background = '#c6f6d5';
+                })
+                .catch(error => {
+                    status.innerHTML = '❌ فشل التحويل: ' + error.message + '. حاول مرة أخرى';
+                    status.style.background = '#fed7d7';
+                });
+            };
+        }
+    </script>
+</body>
+</html>
